@@ -15,7 +15,7 @@ Research, sources and every assumed number: [PROTOCOL.md](PROTOCOL.md). Client c
 node src/main.mjs                       # PROTOCOL_PORT=502 needs admin on Linux; use PROTOCOL_PORT=5593 natively
 npm test                                # 17 tests with modbus-serial (+1 pymodbus test when SIMS_PYTHON / .venv-test has pymodbus)
 node scripts/make-preset.mjs            # regenerate presets/acme-bardstown.json (219 tags)
-docker compose -p plant-sims -f apps/modbus-distillery/docker-compose.yml up -d --build    # from sims/
+docker compose up -d --build            # from source, on the plant-floor network
 ```
 
 ## The plant

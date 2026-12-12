@@ -1,17 +1,17 @@
 # ACME Distilling, Bardstown KY (bourbon) on one PLC, Modbus TCP.
-# Runs alone:      docker compose -p plant-sims -f apps/modbus-distillery/docker-compose.yml up -d --build   (from sims/)
-# or with every app: docker compose up -d --build                                                         (from sims/)
+# Runs from source, for development:   docker compose up -d --build
+# (The installer uses install/docker-compose.yml instead, with the released image.)
 #
 # On the plant-floor network the PLC answers at 172.30.0.93:502, unit 1 (any unit id is answered by default).
 # From this PC: localhost:5593 (Modbus) and http://localhost:7093 (config UI).
 
 services:
   modbus-distillery:
-    build: { context: ../.., dockerfile: apps/modbus-distillery/Dockerfile }
-    image: plant-sim/modbus-distillery:0.1.0
+    build: .
+    image: plant-sim-modbus-distillery:dev
     hostname: acme-bds-plc01
     environment:
-      SIM_ALLOWED_ORIGINS: ${SIM_ALLOWED_ORIGINS:-}   # core/API.md § Access
+      SIM_ALLOWED_ORIGINS: ${SIM_ALLOWED_ORIGINS:-}   # @fuuz-sims/sdk core/API.md § Access
       SIM_API_TOKEN: ${SIM_API_TOKEN:-}
       PRESET: ${MODBUS_DISTILLERY_PRESET:-acme-bardstown}
       DEVICE_NAME: ${MODBUS_DISTILLERY_DEVICE_NAME:-}

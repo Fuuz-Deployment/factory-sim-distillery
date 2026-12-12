@@ -1,6 +1,6 @@
 {
-  "name": "@plant-sim/modbus-distillery",
-  "version": "0.1.0",
+  "name": "factory-sim-distillery",
+  "version": "1.2.0",
   "private": true,
   "type": "module",
   "description": "Bourbon distillery simulator (ACME Distilling, Bardstown KY): one Productivity2000-style PLC as a Modbus TCP server; cook, fermenters, beer still, doubler cuts, barrel filling, rickhouse, bottling OEE.",
@@ -13,7 +13,11 @@
     "test": "node --test --test-reporter=spec \"test/*.test.mjs\""
   },
   "dependencies": {
-    "@plant-sim/sim-core": "0.1.0",
+    "@fuuz-sims/sdk": "https://github.com/Fuuz-Deployment/factory-sim-sdk/releases/download/v1.0.0/fuuz-sims-sdk-1.0.0.tgz",
     "modbus-serial": "8.0.25"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Fuuz-Deployment/factory-sim-distillery"
   }
 }
