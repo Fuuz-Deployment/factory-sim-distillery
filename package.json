@@ -1,6 +1,6 @@
 {
   "name": "factory-sim-distillery",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "private": true,
   "type": "module",
   "description": "Bourbon distillery simulator (ACME Distilling, Bardstown KY): one Productivity2000-style PLC as a Modbus TCP server; cook, fermenters, beer still, doubler cuts, barrel filling, rickhouse, bottling OEE.",
