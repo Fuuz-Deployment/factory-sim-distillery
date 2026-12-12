@@ -28,8 +28,7 @@ realistic plant machines and business systems that run in Docker on your own com
 - Roles: Plant Simulators
 - Device subscriptions: 8
 
-Version 1.1.2. Built from [fuuz-plant-sim](https://github.com/Fuuz-Deployment/fuuz-plant-sim) and released with
-Factory Simulation Suite 0.3.7. For development, demos and training, not for production use.
+Fuuz package version 1.1.2. For development, demos and training, not for production use.
 
 ## The simulator's source
 
