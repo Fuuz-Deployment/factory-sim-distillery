@@ -28,5 +28,12 @@ realistic plant machines and business systems that run in Docker on your own com
 - Roles: Plant Simulators
 - Device subscriptions: 8
 
-Version 1.1.2. Built from [fuuz-plant-sim](https://github.com/Fuuz-Deployment/fuuz-plant-sim) and released with
-Factory Simulation Suite 0.3.8. For development, demos and training, not for production use.
+Fuuz package version 1.1.2. For development, demos and training, not for production use.
+
+## The simulator's source
+
+This repo is also the simulator itself: the source, tests and image build. See [SIMULATOR.md](SIMULATOR.md) for the
+device, its Modbus map and how to run it. Running the `sim` workflow on main with **release** ticked (or a `vX.Y.Z` tag matching `package.json`) runs the tests, pushes
+`ghcr.io/fuuz-deployment/plant-sim-modbus-distillery:X.Y.Z` and publishes the release that the Factory Simulation
+Suite installs once Fuuz approves the version on the marketplace. It is built on the
+[Factory Simulation Suite SDK](https://github.com/Fuuz-Deployment/factory-sim-sdk).
