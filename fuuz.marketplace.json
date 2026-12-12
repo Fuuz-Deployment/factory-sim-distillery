@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "factory-sim-distillery",
+  "name": "Factory Sim Distillery",
+  "type": "app",
+  "tagline": "Devices and a live dashboard in Fuuz for the Bourbon distillery (Modbus TCP) simulator of the Factory Simulation Suite.",
+  "categories": [
+    "Manufacturing"
+  ],
+  "hosting": {
+    "cloud": {
+      "supported": true,
+      "minVersion": "",
+      "notes": "Needs the modbus-distillery simulator and its device gateway, paired as sims-gateway"
+    },
+    "onprem": {
+      "supported": true,
+      "minVersion": "",
+      "notes": "Needs the modbus-distillery simulator and its device gateway, paired as sims-gateway"
+    },
+    "edge": {
+      "supported": false,
+      "minVersion": "",
+      "notes": ""
+    }
+  },
+  "package": {
+    "asset": "*.fuuz"
+  },
+  "dependsOn": []
+}
