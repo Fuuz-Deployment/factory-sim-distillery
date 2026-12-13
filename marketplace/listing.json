@@ -30,7 +30,16 @@
         "body": "Factory Sim Distillery Package adds the devices, data flows and Distillery Dashboard, already pointed at this simulator."
       }
     ],
-    "screenshots": []
+    "screenshots": [
+      {
+        "file": "images/photo-1.jpg",
+        "caption": "Reference photo: copper pot stills, the heart of a whiskey distillery. Photo: François Hoppet on Unsplash."
+      },
+      {
+        "file": "images/photo-2.jpg",
+        "caption": "Reference photo: a warehouse aisle where filled barrels age. Photo: Paolo Boaretto on Unsplash."
+      }
+    ]
   },
   "pricing": {
     "model": "free",
