@@ -1,8 +1,8 @@
 # Acceptance: bourbon distillery (Modbus TCP)
 
-Manual checks with real clients against the running container (`plant-sims-modbus-distillery-1`).
-From the PC use localhost:5593. On the plant-floor network use 172.30.0.93:502. Unit id 1. The
-config UI is at http://localhost:7093.
+Manual checks with real clients against the running simulator (in the fuuz-sim app, or from source with
+`UI_PORT=7093 PROTOCOL_PORT=5593 npm start`). Use localhost:5593, unit id 1. The config UI is at
+http://localhost:7093.
 
 ## Connect
 - [ ] Modbus Poll / QModMaster / pymodbus: connect to localhost:5593, unit 1. The Clients page lists the connection.
@@ -35,7 +35,7 @@ config UI is at http://localhost:7093.
 - [ ] Faults: Protocol error rate 1 gives exception 04 on every request. Power off: the port refuses connections. Comm loss: connections drop.
 
 ## Fuuz gateway (modbusTCP driver)
-- [ ] Device: host 172.30.0.93, port 502, unit id 1.
+- [ ] Device: host host.docker.internal, port 5593, unit id 1 (the gateway runs in Docker and reaches the simulator on the host).
 - [ ] The eight subscriptions from README "## Fuuz subscriptions" (`{ address, length, registerType, swapEndianness: false }`) each deliver an array of the stated length.
 - [ ] Decode COOK[2..3] as float32 with arr[i] = low word. It matches the Tags page `COOK_MashTemp` to 2 decimals. COOK[4..5] as uint32 matches `COOK_Batch`.
 - [ ] STATUS bit 4 toggles as the doubler moves through hearts (about every 4 h at time factor 1).

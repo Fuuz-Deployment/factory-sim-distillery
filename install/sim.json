@@ -11,5 +11,19 @@
   "needs": [],
   "bundles": [
     "process"
-  ]
+  ],
+  "env": {
+    "PRESET": "acme-bardstown",
+    "PROTOCOL_PORT": "5593",
+    "ADVERTISE_HOST": "localhost",
+    "ADVERTISE_PORT": "5593"
+  },
+  "fuuz": {
+    "package": "Plant Sim Distillery",
+    "packageVersion": "1.1.3",
+    "dashboardRoute": "/simsDistillery/plantSimDistilleryDashboard",
+    "devices": [
+      "simsDistilleryModbus"
+    ]
+  }
 }
