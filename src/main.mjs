@@ -42,6 +42,7 @@ export const meta = {
     { key: 'unitIdPolicy', label: 'Unit id', type: 'select', options: [{ value: 'any', label: 'Answer any unit id (Productivity behavior)' }, { value: 'strict', label: 'Only the unit id below (others get no reply)' }] },
     { key: 'unitId', label: 'Unit id', type: 'number' },
     { key: 'unmapped', label: 'Unmapped addresses', type: 'select', options: [{ value: 'range', label: 'Gaps read 0, beyond the map exception 02' }, { value: 'zero', label: 'Read 0, writes ignored' }, { value: 'exception', label: 'Always exception 02' }] },
+    { key: 'partialWrite', label: 'Write to part of a multi-register value', type: 'select', options: [{ value: 'merge', label: 'Merge with the current words' }, { value: 'exception', label: 'Exception 02' }] },
     { key: 'maxConnections', label: 'Max connections', type: 'number', hint: 'When full, the oldest connection is closed' },
     { key: 'idleTimeoutS', label: 'Idle timeout (s)', type: 'number', hint: '0 = none' },
     { key: 'angelsSharePctYr', label: "Angel's share (%/year at 14 °C)", type: 'number' },
@@ -62,6 +63,7 @@ export function validateSettings(raw) {
   if (!['any', 'strict'].includes(s.unitIdPolicy)) { e.push('unitIdPolicy must be any or strict'); }
   if (!(Number.isInteger(+s.unitId) && +s.unitId >= 0 && +s.unitId <= 255)) { e.push('unitId must be 0..255'); }
   if (!['range', 'zero', 'exception'].includes(s.unmapped)) { e.push('unmapped must be range, zero or exception'); }
+  if (!['merge', 'exception'].includes(s.partialWrite)) { e.push('partialWrite must be merge or exception'); }
   if (!(Number.isInteger(+s.maxConnections) && +s.maxConnections >= 1 && +s.maxConnections <= 64)) { e.push('maxConnections must be 1..64'); }
   if (!(+s.idleTimeoutS >= 0)) { e.push('idleTimeoutS must be >= 0'); }
   if (!(+s.angelsSharePctYr >= 0 && +s.angelsSharePctYr <= 15)) { e.push('angelsSharePctYr must be 0..15'); }

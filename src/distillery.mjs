@@ -24,7 +24,7 @@
 
 export const SETTINGS_DEFAULTS = {
   /* protocol */
-  wordOrder: 'lowFirst', unitIdPolicy: 'any', unitId: 1, maxConnections: 8, idleTimeoutS: 0, unmapped: 'range',
+  wordOrder: 'lowFirst', unitIdPolicy: 'any', unitId: 1, maxConnections: 8, idleTimeoutS: 0, unmapped: 'range', partialWrite: 'merge',
   /* process */
   fermenterCapacityL: 60000, beerWellCapacityL: 80000, doublerChargeL: 4000, doublerWaterL: 1500,
   barrelGal: 53, angelsSharePctYr: 4, initialBarrels: 38000, dumpBarrelsPerDay: 60, bottlingMtbfMin: 45, autoFaults: true, utcOffsetH: -5
