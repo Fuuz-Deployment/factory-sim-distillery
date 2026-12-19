@@ -6,17 +6,25 @@ sees the whole plant, from the grain mill to the bottling line, in the PLC's fou
 Research, sources and every assumed number: [PROTOCOL.md](PROTOCOL.md). Client checklist:
 [ACCEPTANCE.md](ACCEPTANCE.md).
 
-| | Container | Host (compose) | Plant-floor |
-|---|---|---|---|
-| Modbus TCP | 502 | 5593 | 172.30.0.93:502, unit 1 |
-| Config UI + API | 8080 | 7093 | |
+| | Port (fuuz-sim app) | Env var (default from source) |
+|---|---|---|
+| Modbus TCP | 5593, unit 1 | `PROTOCOL_PORT` (502) |
+| Config UI + API | 7093 | `UI_PORT` (8080) |
+
+The fuuz-sim app starts it with the environment in [install/sim.json](install/sim.json). The Fuuz device gateway
+(`sims-gateway`, in Docker) reaches it at `host.docker.internal:5593`.
+
+Run from source (Node.js 22 or later):
 
 ```
-node src/main.mjs                       # PROTOCOL_PORT=502 needs admin on Linux; use PROTOCOL_PORT=5593 natively
-npm test                                # 17 tests with modbus-serial (+1 pymodbus test when SIMS_PYTHON / .venv-test has pymodbus)
-node scripts/make-preset.mjs            # regenerate presets/acme-bardstown.json (219 tags)
-docker compose up -d --build            # from source, on the plant-floor network
+npm ci
+UI_PORT=7093 PROTOCOL_PORT=5593 npm start   # node src/main.mjs; PRESET defaults to acme-bardstown; port 502 needs admin on Linux
+npm test                                    # 17 tests with modbus-serial (+1 pymodbus test when SIMS_PYTHON / .venv-test has pymodbus)
+node scripts/make-preset.mjs                # regenerate presets/acme-bardstown.json (219 tags)
 ```
+
+Other env vars: `PRESET`, `DEVICE_NAME`, `TIME_FACTOR`, `SEED`, `STATE_FILE` (default `.data/config.json`),
+`ADVERTISE_HOST` / `ADVERTISE_PORT` (what the Device page shows clients to use).
 
 ## The plant
 
@@ -78,7 +86,7 @@ The Fuuz `modbusTCP` driver reads register blocks. Each subscription config is
 `{ address, length, registerType, swapEndianness: false }` and delivers the block as an array of
 16-bit words (or bits). Eight blocks carry the 20 dashboard points. Each block is one Modbus
 request of at most 60 words, and every word in a block is mapped. Device connection: host
-**172.30.0.93**, port **502** (from the PC: localhost:5593), unit id **1**. Addresses are 0-based.
+**host.docker.internal**, port **5593** (the gateway runs in Docker; from the PC: localhost:5593), unit id **1**. Addresses are 0-based.
 
 | key | registerType | address | length | meaning |
 |---|---|---|---|---|
