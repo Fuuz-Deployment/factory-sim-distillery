@@ -137,6 +137,11 @@ server. Each number below is marked **[C:Sn]** (confirmed by source n), **[C-par
   write to a read-only tag. 03 illegal data value: bad quantity or byte count, a coil value other
   than FF00/0000, a non-finite float, or a setpoint outside its range. The whole request is
   refused and nothing is written. 04 server device failure (only from the protocol-error fault).
+- **Partial writes** [A]: a write that covers only some registers of a multi-register value (one
+  word of a float32, part of a string) is merged with the current words by default
+  (`partialWrite: merge`). `partialWrite: exception` refuses it with 02, and nothing is written.
+- **Rejected writes** are logged rate-limited: the first per register and exception code at once
+  (protocol log and console), the rest as one summary line every 10 s.
 - Connections: up to 8 (setting). When the limit is reached the oldest connection is closed [A].
 
 ## 4. Tag address model

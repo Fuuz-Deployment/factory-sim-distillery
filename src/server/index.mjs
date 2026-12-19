@@ -14,12 +14,15 @@
  * Exceptions: 01 illegal function; 02 illegal data address (beyond 65535, unmapped per
  * settings.unmapped, or a write to a read-only tag); 03 illegal data value (bad quantity / byte
  * count, coil value not FF00/0000, malformed PDU, a setpoint outside its range); 04 server device
- * failure (an injected protocol-error fault).
+ * failure (an injected protocol-error fault). With settings.partialWrite 'exception' a write covering only part
+ * of a multi-register value gets 02 ('merge', the default, combines it with the current words).
+ * Writes are all or none (map.mjs); rejected writes are logged rate-limited (rejects.mjs).
  */
 import net from 'node:net';
 import { AddressSpace, ModbusError } from '../map.mjs';
 import { LIMITS } from '../encoding.mjs';
 import { SETTINGS_DEFAULTS } from '../distillery.mjs';
+import { RejectLog } from './rejects.mjs';
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const FC_NAMES = { 1: 'Read Coils', 2: 'Read Discrete Inputs', 3: 'Read Holding Registers', 4: 'Read Input Registers', 5: 'Write Single Coil', 6: 'Write Single Register', 15: 'Write Multiple Coils', 16: 'Write Multiple Registers' };
@@ -30,6 +33,7 @@ export async function startServer(sim, { port = +(process.env.PROTOCOL_PORT || 5
   let space = new AddressSpace(sim, settings);
   let server = null;
   const conns = new Map();          /* socket -> client handle, insertion order = age */
+  const rejects = new RejectLog(sim);
 
   const rebuild = () => { space = new AddressSpace(sim, settings); };
   const onStructure = () => rebuild();
@@ -113,7 +117,10 @@ export async function startServer(sim, { port = +(process.env.PROTOCOL_PORT || 5
         default: return exc(fc, 1, 'function code not supported');
       }
     } catch (e) {
-      if (e instanceof ModbusError) { return exc(fc, e.code, e.message); }
+      if (e instanceof ModbusError) {
+        if ([5, 6, 15, 16].includes(fc)) { rejects.record(`FC${fc} ${fc === 5 || fc === 15 ? 'coil' : 'holding register'} ${e.address ?? pdu.readUInt16BE(1)} exception ${String(e.code).padStart(2, '0')}`, e.message); }
+        return exc(fc, e.code, e.message);
+      }
       sim.log.add({ dir: 'error', client: client.id, summary: 'internal error: ' + e.message });
       return exc(fc, 4, e.message);
     }
@@ -200,7 +207,9 @@ export async function startServer(sim, { port = +(process.env.PROTOCOL_PORT || 5
   console.log(`[${sim.app.id}] Modbus TCP on ${host}:${port}`);
   return {
     get port() { return port; },
+    rejects,
     close: async () => {
+      rejects.stop();
       sim.off('link', onLink); sim.off('structure', onStructure); sim.off('settings', onSettings);
       await close();
     }

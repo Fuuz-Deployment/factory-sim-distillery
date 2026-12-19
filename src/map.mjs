@@ -18,6 +18,8 @@
 import { encode, decode, wordsOf, REGISTER_TYPES } from './encoding.mjs';
 
 export class ModbusError extends Error { constructor(code, msg) { super(msg || 'exception ' + code); this.code = code; } }
+/* the register a rejection is about, for the rejected-write log */
+const at = (err, address) => Object.assign(err, { address });
 
 export const TABLES = ['coil', 'discrete', 'input', 'holding'];
 const BIT_TABLES = new Set(['coil', 'discrete']);
@@ -93,7 +95,7 @@ export class AddressSpace {
 
   _unmapped(table, addr, write) {
     const p = this.policy();
-    if (p === 'exception' || (p === 'range' && (write || addr > this.extent[table]))) { throw new ModbusError(2, `${table} ${addr} is not mapped`); }
+    if (p === 'exception' || (p === 'range' && (write || addr > this.extent[table]))) { throw at(new ModbusError(2, `${table} ${addr} is not mapped`), addr); }
   }
 
   _val(id) { return this.sim.get(id)?.value; }
@@ -128,7 +130,7 @@ export class AddressSpace {
     values.forEach((b, i) => {
       const e = this.map.coil.get(start + i);
       if (!e) { this._unmapped('coil', start + i, true); return; }
-      if (!this.sim.tag(e.id)?.writable) { throw new ModbusError(2, `coil ${start + i} (${e.id}) is read-only`); }
+      if (!this.sim.tag(e.id)?.writable) { throw at(new ModbusError(2, `coil ${start + i} (${e.id}) is read-only`), start + i); }
       if (e.idx < 0) { pending.set(e.id, b); return; }
       const arr = pending.get(e.id) || [...this._val(e.id)];
       arr[e.idx] = b;
@@ -143,22 +145,24 @@ export class AddressSpace {
       const e = this.map.holding.get(start + i);
       if (!e) { this._unmapped('holding', start + i, true); return; }
       const key = e.id + '#' + e.idx;
-      if (!groups.has(key)) { groups.set(key, { e, set: [] }); }
+      if (!groups.has(key)) { groups.set(key, { e, set: [], first: start + i }); }
       groups.get(key).set.push([e.k, w]);
     });
     const pending = new Map();
-    for (const { e, set } of groups.values()) {
+    for (const { e, set, first } of groups.values()) {
       const tag = this.sim.tag(e.id);
-      if (!tag?.writable) { throw new ModbusError(2, `holding register (${e.id}) is read-only`); }
+      if (!tag?.writable) { throw at(new ModbusError(2, `holding register (${e.id}) is read-only`), first); }
+      /* settings.partialWrite 'exception': a write must cover every register of a multi-register value */
+      if (this.settings().partialWrite === 'exception' && set.length < e.w) { throw at(new ModbusError(2, `${e.id} spans ${e.w} registers; a write must cover all of them`), first); }
       const lf = this.lowFirst(e);
       const cur = encode(e.type, this._elem(e), { lowFirst: lf, length: e.length, scale: e.scale });
       for (const [k, w] of set) { cur[k] = w; }
       let v = decode(e.type, cur, { lowFirst: lf, scale: e.scale });
       if (tag.dataType === 'bool') { v = v !== 0; }
       else if (typeof v === 'number') {
-        if (!Number.isFinite(v)) { throw new ModbusError(3, `${e.id}: not a finite number`); }
+        if (!Number.isFinite(v)) { throw at(new ModbusError(3, `${e.id}: not a finite number`), first); }
         const r = tag.range || {};
-        if ((r.min !== undefined && v < +r.min) || (r.max !== undefined && v > +r.max)) { throw new ModbusError(3, `${e.id}: ${v} outside ${r.min}..${r.max}`); }
+        if ((r.min !== undefined && v < +r.min) || (r.max !== undefined && v > +r.max)) { throw at(new ModbusError(3, `${e.id}: ${v} outside ${r.min}..${r.max}`), first); }
       }
       if (e.idx < 0) { pending.set(e.id, v); }
       else { const arr = pending.get(e.id) || [...this._val(e.id)]; arr[e.idx] = v; pending.set(e.id, arr); }
